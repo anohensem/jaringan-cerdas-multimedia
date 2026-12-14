@@ -72,7 +72,7 @@ export function LiveWorkRunnerModal({
             exit={{ opacity: 0, scale: 0.95, y: 14 }}
             transition={{ type: "spring", stiffness: 260, damping: 24 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-cyan-300/35 bg-[#041B2D] shadow-[0_30px_90px_-15px_rgba(0,0,0,0.85)]"
+            className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-cyan-300/35 bg-[#041B2D] shadow-[0_30px_90px_-15px_rgba(0,0,0,0.85)]"
           >
             {/* Clean Game Runner Top Bar */}
             <div
