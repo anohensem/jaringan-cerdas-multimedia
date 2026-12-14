@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manajemen Aset Multimedia — Ocean Edition</title>
+  <link rel="stylesheet" href="/works/_ocean-theme.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 18px 48px;
+      font-family: "Manrope", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ocean-ink);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--ocean-accent);
+      background: var(--ocean-panel); border: 1px solid var(--ocean-border);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.75rem; color: var(--ocean-ink); }
+    .sub { margin: 0 0 20px; color: var(--ocean-muted); font-size: 0.9rem; line-height: 1.5; }
+    .upload-panel {
+      background: var(--ocean-panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--ocean-border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 18px 40px -12px rgba(2, 12, 22, 0.55);
+    }
+    input[type="text"], input[type="file"] {
+      background: var(--ocean-input);
+      border: 1px solid var(--ocean-border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      color: var(--ocean-ink);
+      font-size: 0.88rem;
+    }
+    input[type="text"]:focus { outline: 2px solid var(--ocean-accent); border-color: transparent; }
+    input[type="text"] { flex: 1 1 200px; }
+    button {
+      background: var(--ocean-btn-grad);
+      border: none;
+      color: var(--ocean-btn-ink);
+      font-weight: 800;
+      padding: 10px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px -6px var(--ocean-accent-glow);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .msg { width: 100%; font-size: 0.85rem; margin-top: 4px; display: none; font-weight: 600; }
+    .msg.ok { color: var(--ocean-accent); display: block; }
+    .msg.err { color: var(--ocean-coral); display: block; }
+    .section-title { font-size: 1.02rem; color: var(--ocean-accent); margin: 20px 0 12px; font-weight: 700; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--ocean-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--ocean-border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--ocean-border-strong); }
+    .card img { width: 100%; height: 155px; object-fit: cover; background: var(--ocean-input); }
+    .card-body { padding: 12px 14px; }
+    .card-title { font-weight: 700; font-size: 0.92rem; margin: 0 0 4px; color: var(--ocean-ink); }
+    .card-meta { font-size: 0.76rem; color: var(--ocean-muted); }
+    .audio-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .audio-card {
+      background: var(--ocean-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--ocean-border);
+      border-radius: 16px;
+      padding: 14px;
+      transition: border-color 0.2s ease;
+    }
+    .audio-card:hover { border-color: var(--ocean-border-strong); }
+    audio { width: 100%; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero-tag">🌊 Tugas 01 · Arsip Samudra</div>
+    <h1>Manajemen Aset Multimedia</h1>
+    <p class="sub">Unggah, kelola, dan pratinjau aset gambar & audio (JPG, PNG, MP3, WAV, OGG · maks. 5 MB) untuk kebutuhan game dan web multimedia.</p>
+
+    <form id="assetForm" class="upload-panel">
+      <input id="assetTitle" type="text" placeholder="Judul aset (misal: Terumbu Karang / BGM Laut)" required />
+      <input id="assetFile" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.mp3,.wav,.ogg" required />
+      <button type="submit">+ Unggah Aset</button>
+      <div id="msgBox" class="msg"></div>
+    </form>
+
+    <h2 class="section-title">🖼️ Koleksi Aset Gambar (<span id="imgCount">0</span>)</h2>
+    <div class="grid" id="imgGrid"></div>
+
+    <h2 class="section-title">🎵 Koleksi Aset Audio (<span id="audCount">0</span>)</h2>
+    <div class="audio-list" id="audGrid"></div>
+  </div>
+
+  <script src="/works/_ocean-theme.js"></script>
+  <script>
+    const assets = [
+      { title: "Aset Gambar 01", ext: "jpg", size: 35661, url: "/media/assets/media_6aaa09ede3aeb4.42359413.jpg", kind: "image" },
+      { title: "Aset Gambar 02", ext: "jpg", size: 149137, url: "/media/assets/media_6aaa0a39ebfda7.73782664.jpg", kind: "image" },
+      { title: "Aset Gambar 03", ext: "jpg", size: 24062, url: "/media/assets/media_6aaa0a71598083.10652962.jpg", kind: "image" },
+      { title: "Aset Gambar 04", ext: "jpg", size: 131341, url: "/media/assets/media_6ae35d4cad7122.15614427.jpg", kind: "image" },
+      { title: "Aset Gambar 05", ext: "jpg", size: 20779, url: "/media/assets/media_6ae58dbd953435.30835696.jpg", kind: "image" },
+      { title: "Track Audio 01", ext: "mp3", size: 2200180, url: "/media/assets/media_6aaa0ca8dce9a9.96563816.mp3", kind: "audio" },
+      { title: "Track Audio 02", ext: "mp3", size: 4256951, url: "/media/assets/media_6aaa0ccfda9771.47179063.mp3", kind: "audio" },
+      { title: "Track Audio 03", ext: "mp3", size: 2882910, url: "/media/assets/media_6aaa0d0188dfd8.76531968.mp3", kind: "audio" },
+      { title: "Track Audio 04", ext: "mp3", size: 2181372, url: "/media/assets/media_6aaa0df2593829.35779305.mp3", kind: "audio" }
+    ];
+
+    function fmt(b) {
+      return b >= 1048576 ? (b / 1048576).toFixed(2) + " MB" : (b / 1024).toFixed(1) + " KB";
+    }
+
+    function render() {
+      const imgs = assets.filter((a) => a.kind === "image");
+      const auds = assets.filter((a) => a.kind === "audio");
+      document.getElementById("imgCount").textContent = imgs.length;
+      document.getElementById("audCount").textContent = auds.length;
+
+      document.getElementById("imgGrid").innerHTML = imgs
+        .map((a) => `
+          <div class="card">
+            <img src="${a.url}" alt="${a.title}" loading="lazy" />
+            <div class="card-body">
+              <div class="card-title">${a.title}</div>
+              <div class="card-meta">${a.ext.toUpperCase()} · ${fmt(a.size)}</div>
+            </div>
+          </div>
+        `).join("");
+
+      document.getElementById("audGrid").innerHTML = auds
+        .map((a) => `
+          <div class="audio-card">
+            <div class="card-title">🎧 ${a.title}</div>
+            <div class="card-meta">${a.ext.toUpperCase()} · ${fmt(a.size)}</div>
+            <audio controls preload="none" src="${a.url}"></audio>
+          </div>
+        `).join("");
+    }
+
+    document.getElementById("assetForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("msgBox");
+      const title = document.getElementById("assetTitle").value.trim();
+      const file = document.getElementById("assetFile").files[0];
+      if (!file) return;
+
+      if (file.size > 5 * 1024 * 1024) {
+        msg.className = "msg err";
+        msg.textContent = "Ukuran file melebihi batas 5 MB untuk optimasi jaringan.";
+        return;
+      }
+
+      const ext = file.name.split(".").pop().toLowerCase();
+      const isAudio = ["mp3", "wav", "ogg"].includes(ext);
+      assets.unshift({
+        title,
+        ext,
+        size: file.size,
+        url: URL.createObjectURL(file),
+        kind: isAudio ? "audio" : "image"
+      });
+      msg.className = "msg ok";
+      msg.textContent = `✅ Aset "${title}" berhasil ditambahkan ke koleksi samudra!`;
+      e.target.reset();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

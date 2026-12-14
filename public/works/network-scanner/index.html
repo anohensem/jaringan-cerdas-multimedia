@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Web Network & Server Scanner — Ocean Sonar</title>
+  <link rel="stylesheet" href="/works/_ocean-theme.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 18px 40px;
+      font-family: "Manrope", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ocean-ink);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--ocean-accent); background: var(--ocean-panel);
+      border: 1px solid var(--ocean-border); padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.75rem; color: var(--ocean-ink); }
+    .sub { margin: 0 0 22px; color: var(--ocean-muted); font-size: 0.92rem; line-height: 1.5; }
+    .form-box {
+      background: var(--ocean-panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--ocean-border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      box-shadow: 0 18px 40px -12px rgba(2, 12, 22, 0.55);
+    }
+    input[type="text"] {
+      flex: 1 1 260px;
+      background: var(--ocean-input);
+      border: 1px solid var(--ocean-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--ocean-ink);
+      font-size: 0.95rem;
+    }
+    input:focus { outline: 2px solid var(--ocean-accent); border-color: transparent; }
+    button.primary {
+      background: var(--ocean-btn-grad);
+      border: none;
+      color: var(--ocean-btn-ink);
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px -6px var(--ocean-accent-glow);
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; align-items: center; }
+    .chip {
+      background: var(--ocean-panel);
+      border: 1px solid var(--ocean-border);
+      color: var(--ocean-accent);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .chip:hover { border-color: var(--ocean-border-strong); transform: translateY(-1px); }
+    .error {
+      background: rgba(127, 29, 29, 0.58);
+      border: 1px solid var(--ocean-coral);
+      color: #ffe4de;
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      display: none;
+      font-size: 0.9rem;
+    }
+    .result {
+      background: var(--ocean-panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--ocean-border-strong);
+      border-radius: 20px;
+      padding: 22px;
+      display: none;
+      box-shadow: 0 20px 48px -12px rgba(2, 12, 22, 0.6);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .metric {
+      background: var(--ocean-input);
+      border: 1px solid var(--ocean-border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .metric span { display: block; font-size: 0.78rem; color: var(--ocean-muted); }
+    .metric strong { display: block; margin-top: 6px; font-size: 1.35rem; color: var(--ocean-accent); }
+    .hw-box {
+      background: var(--ocean-input);
+      border: 1px solid var(--ocean-border);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 0.9rem;
+      line-height: 1.68;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="tag">📡 Tugas 02 · Sonar Jaringan</div>
+    <h1>AI Web Network & Server Scanner</h1>
+    <p class="sub">Deteksi sonar jaringan: resolusi DNS/IP, pengukuran latensi TCP port 80/443, serta estimasi kapasitas server target menggunakan Rule-Based AI.</p>
+
+    <form id="scanForm" class="form-box">
+      <input id="urlInput" type="text" placeholder="Contoh: github.com, google.com, cloudflare.com" required />
+      <button id="scanBtn" class="primary" type="submit">🔍 Pindai Sonar</button>
+    </form>
+
+    <div class="quick">
+      <span style="font-size:0.8rem;color:var(--ocean-muted);">Target cepat:</span>
+      <button type="button" class="chip" data-host="github.com">github.com</button>
+      <button type="button" class="chip" data-host="google.com">google.com</button>
+      <button type="button" class="chip" data-host="cloudflare.com">cloudflare.com</button>
+      <button type="button" class="chip" data-host="vercel.com">vercel.com</button>
+    </div>
+
+    <div id="errorBox" class="error"></div>
+
+    <div id="resultBox" class="result">
+      <div style="border-bottom:1px solid var(--ocean-border);padding-bottom:12px;">
+        <h2 id="resDomain" style="margin:0;font-size:1.25rem;color:var(--ocean-accent);"></h2>
+        <div id="resMeta" style="margin-top:4px;font-size:0.82rem;color:var(--ocean-muted);"></div>
+      </div>
+
+      <div class="grid">
+        <div class="metric"><span>Latensi Jaringan (TCP)</span><strong id="resLatency">-</strong></div>
+        <div class="metric"><span>Kualitas Jaringan (AI)</span><strong id="resQuality" style="font-size:1.05rem;color:var(--ocean-coral);">-</strong></div>
+        <div class="metric"><span>Skor Kesehatan AI</span><strong id="resScore">-</strong></div>
+      </div>
+
+      <div class="hw-box">
+        <div style="color:var(--ocean-accent);font-weight:700;margin-bottom:6px;">Estimasi Server & Hardware (Rule-Based AI):</div>
+        <div><strong>Web Server Signature:</strong> <span id="resServer">-</span></div>
+        <div><strong>Prediksi Kapasitas Hardware:</strong> <span id="resHardware">-</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/works/_ocean-theme.js"></script>
+  <script>
+    const form = document.getElementById("scanForm");
+    const urlInput = document.getElementById("urlInput");
+    const scanBtn = document.getElementById("scanBtn");
+    const errorBox = document.getElementById("errorBox");
+    const resultBox = document.getElementById("resultBox");
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        urlInput.value = chip.dataset.host;
+        runScan(chip.dataset.host);
+      });
+    });
+
+    async function runScan(url) {
+      errorBox.style.display = "none";
+      resultBox.style.display = "none";
+      scanBtn.disabled = true;
+      scanBtn.textContent = "Memindai...";
+
+      try {
+        const res = await fetch("/api/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errorBox.textContent = data.error || "Pemindaian gagal.";
+          errorBox.style.display = "block";
+          return;
+        }
+
+        document.getElementById("resDomain").textContent = `Hasil Sonar untuk: ${data.domain}`;
+        document.getElementById("resMeta").textContent = `IP Server: ${data.ip} | HTTP Status: ${data.http_code || "N/A"}`;
+        document.getElementById("resLatency").textContent = data.latency === -1 ? "Timeout" : `${data.latency} ms`;
+        document.getElementById("resQuality").textContent = data.network_quality;
+        document.getElementById("resScore").textContent = `${data.ai_score} / 100`;
+        document.getElementById("resServer").textContent = data.server_software;
+        document.getElementById("resHardware").textContent = data.predicted_hardware;
+        resultBox.style.display = "block";
+      } catch {
+        errorBox.textContent = "Gagal menghubungi server pemindai.";
+        errorBox.style.display = "block";
+      } finally {
+        scanBtn.disabled = false;
+        scanBtn.textContent = "🔍 Pindai Sonar";
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runScan(urlInput.value);
+    });
+  </script>
+</body>
+</html>

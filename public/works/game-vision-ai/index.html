@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game AI Vision Multi-Target — Ocean Edition</title>
+  <link rel="stylesheet" href="/works/_ocean-theme.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 18px 40px;
+      font-family: "Manrope", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ocean-ink);
+      min-height: 100vh;
+    }
+    .container { max-width: 660px; margin: 0 auto; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--ocean-accent); background: var(--ocean-panel);
+      border: 1px solid var(--ocean-border); padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h2 { margin: 0 0 6px; font-size: 1.65rem; color: var(--ocean-ink); }
+    .subtitle { margin: 0 0 20px; font-size: 0.92rem; color: var(--ocean-muted); line-height: 1.5; }
+    .stats {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; font-size: 0.85rem; color: var(--ocean-accent); font-weight: 600;
+    }
+    .target-box {
+      background: var(--ocean-panel);
+      backdrop-filter: blur(14px);
+      padding: 22px;
+      border-radius: 20px;
+      text-align: center;
+      margin-bottom: 18px;
+      border: 1px solid var(--ocean-border);
+      border-top: 4px solid var(--ocean-accent);
+      box-shadow: 0 18px 40px -12px rgba(2, 12, 22, 0.55);
+    }
+    .target-label {
+      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.16em;
+      color: var(--ocean-accent); margin-bottom: 6px; font-weight: 700;
+    }
+    .target-name { font-size: 1.8rem; font-weight: 800; color: var(--ocean-ink); margin: 0 0 14px; }
+    .btn {
+      border: none; border-radius: 999px; padding: 10px 18px; font-weight: 700;
+      cursor: pointer; font-size: 0.88rem; transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--ocean-input); color: var(--ocean-accent);
+      border: 1px solid var(--ocean-border-strong);
+    }
+    .btn-primary {
+      width: 100%; margin-top: 14px;
+      background: var(--ocean-btn-grad); color: var(--ocean-btn-ink);
+      padding: 13px 20px; font-size: 0.96rem; font-weight: 800;
+      box-shadow: 0 10px 26px -6px var(--ocean-accent-glow);
+    }
+    .card {
+      background: var(--ocean-panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--ocean-border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 18px 40px -12px rgba(2, 12, 22, 0.55);
+    }
+    input[type="file"] {
+      width: 100%; padding: 12px; border-radius: 12px;
+      background: var(--ocean-input);
+      border: 1.5px dashed var(--ocean-border-strong);
+      color: var(--ocean-ink); cursor: pointer;
+    }
+    #preview {
+      max-height: 250px; max-width: 100%; display: none;
+      margin: 16px auto 4px; border-radius: 14px;
+      border: 1px solid var(--ocean-border-strong);
+    }
+    #loading_status {
+      margin-top: 12px; text-align: center; font-weight: 700;
+      color: var(--ocean-coral); display: none; font-size: 0.9rem;
+    }
+    .result-card {
+      padding: 16px; border-radius: 14px; margin-top: 16px;
+      text-align: center; font-weight: 700; line-height: 1.5; display: none;
+    }
+    .result-card.success { background: rgba(16, 185, 129, 0.26); border: 1px solid #34d399; color: #d1fae5; }
+    .result-card.danger { background: rgba(127, 29, 29, 0.6); border: 1px solid var(--ocean-coral); color: #ffe4de; }
+    .result-card.warning { background: rgba(113, 63, 18, 0.6); border: 1px solid #facc15; color: #fefce8; }
+    .predictions { margin-top: 12px; font-size: 0.82rem; color: var(--ocean-muted); text-align: left; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="tag">🔭 Tugas 05 · Radar Vision AI</div>
+    <h2>Game Vision AI Multi-Target</h2>
+    <p class="subtitle">
+      Unggah foto objek yang sesuai dengan misi. Model <strong>TensorFlow.js MobileNet</strong> akan memindai gambar secara langsung di browser!
+    </p>
+
+    <div class="stats">
+      <span id="model-badge">⏳ Memuat model AI MobileNet...</span>
+      <span>Skor: <strong id="score">0</strong></span>
+    </div>
+
+    <div class="target-box">
+      <div class="target-label">Misi Target Saat Ini</div>
+      <div class="target-name" id="target-label">Memuat...</div>
+      <button type="button" class="btn btn-secondary" id="reset-btn">🔄 Ganti Misi Acak</button>
+    </div>
+
+    <div class="card">
+      <label for="imageUpload" style="display:block;margin-bottom:8px;font-size:0.88rem;color:var(--ocean-accent);font-weight:700;">
+        Pilih atau ambil gambar objek:
+      </label>
+      <input type="file" id="imageUpload" accept="image/*" />
+      <img id="preview" alt="Pratinjau gambar target" />
+
+      <div id="loading_status">🤖 Radar AI sedang memindai objek pada gambar...</div>
+
+      <button type="button" id="scanBtn" class="btn btn-primary" disabled>
+        🔍 Deteksi & Verifikasi dengan AI
+      </button>
+
+      <div id="resultCard" class="result-card"></div>
+      <div id="topPredictions" class="predictions"></div>
+    </div>
+  </main>
+
+  <script src="/works/_ocean-theme.js"></script>
+  <script>
+    const TARGETS = [
+      { key: "cat", label: "Kucing" },
+      { key: "dog", label: "Anjing" },
+      { key: "banana", label: "Pisang" },
+      { key: "sports car", label: "Mobil Balap / Mobil" },
+      { key: "coffee mug", label: "Cangkir Kopi" },
+      { key: "laptop", label: "Laptop / Komputer" },
+      { key: "acoustic guitar", label: "Gitar" },
+      { key: "cellular telephone", label: "Handphone / HP" },
+      { key: "water bottle", label: "Botol Minum" }
+    ];
+
+    let model = null;
+    let currentTarget = TARGETS[Math.floor(Math.random() * TARGETS.length)];
+    let score = 0;
+
+    const targetLabelEl = document.getElementById("target-label");
+    const scoreEl = document.getElementById("score");
+    const modelBadge = document.getElementById("model-badge");
+    const fileInput = document.getElementById("imageUpload");
+    const previewImg = document.getElementById("preview");
+    const scanBtn = document.getElementById("scanBtn");
+    const loadingStatus = document.getElementById("loading_status");
+    const resultCard = document.getElementById("resultCard");
+    const topPredictionsEl = document.getElementById("topPredictions");
+
+    function pickNewTarget() {
+      const others = TARGETS.filter((t) => t.key !== currentTarget.key);
+      currentTarget = others[Math.floor(Math.random() * others.length)];
+      targetLabelEl.textContent = currentTarget.label;
+    }
+
+    targetLabelEl.textContent = currentTarget.label;
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      pickNewTarget();
+      resultCard.style.display = "none";
+      topPredictionsEl.innerHTML = "";
+    });
+
+    mobilenet.load().then((loaded) => {
+      model = loaded;
+      modelBadge.textContent = "✅ Model AI MobileNet Siap";
+      if (previewImg.src) scanBtn.disabled = false;
+    }).catch(() => {
+      modelBadge.textContent = "⚠️ Gagal memuat model (periksa koneksi internet)";
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        previewImg.src = ev.target.result;
+        previewImg.style.display = "block";
+        resultCard.style.display = "none";
+        topPredictionsEl.innerHTML = "";
+        if (model) scanBtn.disabled = false;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    scanBtn.addEventListener("click", async () => {
+      if (!model || !previewImg.src) return;
+      loadingStatus.style.display = "block";
+      scanBtn.disabled = true;
+      resultCard.style.display = "none";
+
+      try {
+        const predictions = await model.classify(previewImg);
+        loadingStatus.style.display = "none";
+        scanBtn.disabled = false;
+
+        if (!predictions || predictions.length === 0) {
+          resultCard.className = "result-card warning";
+          resultCard.textContent = "AI tidak menemukan objek yang dikenali pada gambar.";
+          resultCard.style.display = "block";
+          return;
+        }
+
+        const combinedTop = predictions.map((p) => p.className.toLowerCase()).join(", ");
+        const best = predictions[0];
+        const confidence = (best.probability * 100).toFixed(1);
+        const firstWord = currentTarget.key.split(" ")[0];
+
+        const matched =
+          combinedTop.includes(currentTarget.key) ||
+          combinedTop.includes(firstWord) ||
+          (currentTarget.key === "cat" && /tabby|persian|siamese|kitten|egyptian/.test(combinedTop)) ||
+          (currentTarget.key === "dog" && /retriever|terrier|poodle|beagle|husky|puppy|shepherd/.test(combinedTop)) ||
+          (currentTarget.key === "sports car" && /car|convertible|cab|minivan|racer|jeep/.test(combinedTop)) ||
+          (currentTarget.key === "laptop" && /notebook|desktop|computer|monitor|screen/.test(combinedTop)) ||
+          (currentTarget.key === "cellular telephone" && /phone|ipod|hand-held/.test(combinedTop));
+
+        if (matched) {
+          score += 10;
+          scoreEl.textContent = score;
+          resultCard.className = "result-card success";
+          resultCard.textContent = `🎉 BERHASIL! AI mendeteksi "${best.className.toUpperCase()}" (${confidence}%). Misi baru telah diacak!`;
+          pickNewTarget();
+        } else {
+          resultCard.className = "result-card danger";
+          resultCard.textContent = `❌ SALAH! Gambar terdeteksi sebagai "${best.className.toUpperCase()}" (${confidence}%), padahal targetnya adalah ${currentTarget.label.toUpperCase()}. Coba lagi!`;
+        }
+        resultCard.style.display = "block";
+
+        topPredictionsEl.innerHTML =
+          "<strong>Deteksi Teratas AI:</strong><br/>" +
+          predictions
+            .map((p) => `• ${p.className} (${(p.probability * 100).toFixed(1)}%)`)
+            .join("<br/>");
+      } catch {
+        loadingStatus.style.display = "none";
+        scanBtn.disabled = false;
+        resultCard.className = "result-card warning";
+        resultCard.textContent = "Gagal memproses gambar. Coba pilih file JPG/PNG lain.";
+        resultCard.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>

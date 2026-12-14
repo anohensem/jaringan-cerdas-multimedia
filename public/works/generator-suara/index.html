@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TTS Generator & Flashcard Suara — Ocean Edition</title>
+  <link rel="stylesheet" href="/works/_ocean-theme.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 18px 40px;
+      font-family: "Manrope", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ocean-ink);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--ocean-accent); background: var(--ocean-panel);
+      border: 1px solid var(--ocean-border); padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.7rem; color: var(--ocean-ink); }
+    .desc { margin: 0 0 22px; color: var(--ocean-muted); font-size: 0.92rem; line-height: 1.5; }
+    .panel {
+      background: var(--ocean-panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--ocean-border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 18px 42px -12px rgba(2, 12, 22, 0.55);
+    }
+    label { display: block; font-size: 0.85rem; color: var(--ocean-accent); margin-bottom: 8px; font-weight: 700; }
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      border-radius: 14px;
+      border: 1px solid var(--ocean-border);
+      background: var(--ocean-input);
+      color: var(--ocean-ink);
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: vertical;
+    }
+    textarea:focus { outline: 2px solid var(--ocean-accent); border-color: transparent; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--ocean-btn-grad);
+      color: var(--ocean-btn-ink);
+      box-shadow: 0 8px 24px -6px var(--ocean-accent-glow);
+    }
+    .flash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .flash-card {
+      text-align: left;
+      background: var(--ocean-input);
+      border: 1px solid var(--ocean-border);
+      color: var(--ocean-ink);
+      padding: 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      line-height: 1.48;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .flash-card:hover { border-color: var(--ocean-accent); transform: translateY(-2px); }
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .status.ok { background: rgba(16, 185, 129, 0.2); border: 1px solid var(--ocean-accent); color: var(--ocean-ink); }
+    .status.err { background: rgba(127, 29, 29, 0.55); border: 1px solid var(--ocean-coral); color: #ffe4de; }
+    audio { width: 100%; margin-top: 12px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="tag">🐚 Tugas 04 · Gelombang Suara</div>
+    <h1>TTS Generator & Flashcard Suara</h1>
+    <p class="desc">
+      Ubah teks Bahasa Indonesia menjadi suara jernih atau klik kartu flashcard praktikum Jaringan Cerdas Multimedia di bawah ini.
+    </p>
+
+    <div class="panel">
+      <label for="customText">Masukkan Teks Kustom (maks. 200 karakter)</label>
+      <textarea id="customText" maxlength="200" placeholder="Ketik kalimat Bahasa Indonesia yang ingin dibacakan..."></textarea>
+      <div class="row">
+        <button id="speakBtn" type="button" class="btn btn-primary">▶ Hasilkan & Putar Suara</button>
+      </div>
+      <div id="statusBox" class="status"></div>
+      <audio id="audioPlayer" controls></audio>
+    </div>
+
+    <div class="panel">
+      <label>Preset Flashcard Suara Praktikum</label>
+      <div class="flash-grid" id="flashGrid"></div>
+    </div>
+  </div>
+
+  <script src="/works/_ocean-theme.js"></script>
+  <script>
+    const FLASHCARDS = [
+      "Selamat datang di praktikum Jaringan Cerdas Multimedia berbasis web.",
+      "Kecerdasan buatan mampu mengubah teks menjadi suara secara otomatis.",
+      "Server mengolah data biner audio dan mengirimkannya ke antarmuka web.",
+      "Multimedia interaktif meningkatkan efektivitas proses pembelajaran."
+    ];
+
+    const customText = document.getElementById("customText");
+    const speakBtn = document.getElementById("speakBtn");
+    const statusBox = document.getElementById("statusBox");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const flashGrid = document.getElementById("flashGrid");
+
+    FLASHCARDS.forEach((sentence, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "flash-card";
+      btn.innerHTML = `<div style="font-size:0.72rem;font-weight:700;color:var(--ocean-accent);margin-bottom:4px;">FLASHCARD 0${idx + 1}</div>${sentence}`;
+      btn.addEventListener("click", () => {
+        customText.value = sentence;
+        generateSpeech(sentence);
+      });
+      flashGrid.appendChild(btn);
+    });
+
+    function fallbackWebSpeech(text) {
+      if (!("speechSynthesis" in window)) {
+        showStatus("err", "Browser ini tidak mendukung pemutaran Web Speech API.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "id-ID";
+      utter.rate = 0.98;
+      window.speechSynthesis.speak(utter);
+      showStatus("ok", `🎙️ Memutar suara (Web Speech API): "${text}"`);
+    }
+
+    function showStatus(type, msg) {
+      statusBox.className = `status ${type}`;
+      statusBox.textContent = msg;
+      statusBox.style.display = "block";
+    }
+
+    async function generateSpeech(text) {
+      const clean = (text || "").trim();
+      if (!clean) {
+        showStatus("err", "Masukkan teks terlebih dahulu sebelum memutar suara.");
+        return;
+      }
+
+      speakBtn.disabled = true;
+      showStatus("ok", "⏳ Sedang mensintesis gelombang suara...");
+      audioPlayer.style.display = "none";
+
+      try {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: clean, lang: "id" })
+        });
+        const data = await res.json();
+
+        if (data.audioBase64) {
+          audioPlayer.src = `data:${data.mime || "audio/mpeg"};base64,${data.audioBase64}`;
+          audioPlayer.style.display = "block";
+          audioPlayer.play().catch(() => {});
+          showStatus("ok", `✅ Audio MP3 berhasil dihasilkan untuk: "${clean}"`);
+        } else {
+          fallbackWebSpeech(clean);
+        }
+      } catch {
+        fallbackWebSpeech(clean);
+      } finally {
+        speakBtn.disabled = false;
+      }
+    }
+
+    speakBtn.addEventListener("click", () => generateSpeech(customText.value));
+  </script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediaVault — Ocean Multimedia Library</title>
+  <link rel="stylesheet" href="/works/_ocean-theme.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 18px 48px;
+      font-family: "Manrope", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ocean-ink);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--ocean-accent); background: var(--ocean-panel);
+      border: 1px solid var(--ocean-border); padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.75rem; color: var(--ocean-ink); }
+    .sub { margin: 4px 0 0; color: var(--ocean-muted); font-size: 0.9rem; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat {
+      background: var(--ocean-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--ocean-border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+    }
+    .stat strong { color: var(--ocean-accent); margin-left: 6px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--ocean-panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--ocean-border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 18px 40px -12px rgba(2, 12, 22, 0.55);
+    }
+    input[type="search"], input[type="text"] {
+      background: var(--ocean-input);
+      border: 1px solid var(--ocean-border);
+      border-radius: 11px;
+      padding: 9px 13px;
+      color: var(--ocean-ink);
+      font-size: 0.88rem;
+    }
+    input:focus { outline: 2px solid var(--ocean-accent); border-color: transparent; }
+    .search { flex: 1 1 200px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--ocean-border);
+      background: var(--ocean-input);
+      color: var(--ocean-muted);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--ocean-accent);
+      color: var(--ocean-btn-ink);
+      font-weight: 800;
+      border-color: var(--ocean-accent);
+    }
+    .btn-upload {
+      background: var(--ocean-btn-grad);
+      color: var(--ocean-btn-ink);
+      border: none;
+      border-radius: 11px;
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -6px var(--ocean-accent-glow);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--ocean-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--ocean-border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--ocean-border-strong); }
+    .thumb {
+      height: 180px;
+      background: var(--ocean-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--ocean-panel-strong);
+      border: 1px solid var(--ocean-border-strong);
+      color: var(--ocean-accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+    .title { font-weight: 700; font-size: 1rem; margin: 0 0 4px; color: var(--ocean-ink); }
+    .meta { font-size: 0.78rem; color: var(--ocean-muted); margin-bottom: 12px; }
+    .actions { margin-top: auto; display: flex; gap: 8px; }
+    .btn-sm {
+      flex: 1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--ocean-border);
+      background: var(--ocean-input);
+      color: var(--ocean-ink);
+    }
+    .btn-sm:hover { border-color: var(--ocean-accent); }
+    .btn-del { border-color: rgba(255, 142, 114, 0.4); color: var(--ocean-coral); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 12, 22, 0.82); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: var(--ocean-panel-strong);
+      border: 1px solid var(--ocean-border-strong);
+      border-radius: 20px; padding: 22px; width: 100%; max-width: 560px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="tag">🫧 Tugas 11 · Pustaka Samudra</div>
+    <div class="head">
+      <div>
+        <h1>MediaVault — Library Multimedia</h1>
+        <p class="sub">Kelola, pratinjau, dan cari koleksi gambar, video, serta audio multimedia secara interaktif.</p>
+      </div>
+      <div class="stats">
+        <div class="stat">Total Aset <strong id="statCount">0</strong></div>
+        <div class="stat">Total Ukuran <strong id="statSize">0 B</strong></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input id="searchInput" class="search" type="search" placeholder="Cari judul atau deskripsi..." />
+      <div class="chips" id="filterChips">
+        <button type="button" class="chip active" data-type="all">Semua</button>
+        <button type="button" class="chip" data-type="gambar">Gambar</button>
+        <button type="button" class="chip" data-type="video">Video</button>
+        <button type="button" class="chip" data-type="audio">Audio</button>
+      </div>
+      <button type="button" class="btn-upload" id="openUploadBtn">+ Unggah Media</button>
+    </div>
+
+    <div class="grid" id="mediaGrid"></div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal-bg" id="uploadModal">
+    <div class="modal">
+      <h3 style="margin:0 0 12px;color:var(--ocean-accent);">Unggah Aset Multimedia Baru</h3>
+      <form id="uploadForm" style="display:flex;flex-direction:column;gap:10px;">
+        <input id="newTitle" type="text" placeholder="Judul aset multimedia" required />
+        <input id="newDesc" type="text" placeholder="Deskripsi singkat" />
+        <input id="newFile" type="file" accept="image/*,video/*,audio/*" required style="color:var(--ocean-muted);" />
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+          <button type="button" class="btn-sm" id="closeUploadBtn" style="flex:0 0 auto;padding:8px 16px;">Batal</button>
+          <button type="submit" class="btn-upload">Simpan ke Library</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal-bg" id="previewModal">
+    <div class="modal" style="max-width:720px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong id="previewTitle" style="color:var(--ocean-accent);"></strong>
+        <button type="button" class="btn-sm" id="closePreviewBtn" style="flex:0 0 auto;padding:6px 14px;">Tutup</button>
+      </div>
+      <div id="previewStage" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <script src="/works/_ocean-theme.js"></script>
+  <script>
+    let items = [
+      {
+        id: 1,
+        title: "Showcase Video Multimedia",
+        desc: "Rekaman video aset praktikum Jaringan Cerdas Multimedia (MP4).",
+        type: "video",
+        size: 4535773,
+        url: "/media/mediavault/3c2e5f150533680927f0.mp4"
+      },
+      {
+        id: 2,
+        title: "Artwork Visual High-Res",
+        desc: "Aset gambar PNG dari koleksi pustaka MediaVault.",
+        type: "gambar",
+        size: 654567,
+        url: "/media/mediavault/9e6fc2883281281a79ad.png"
+      }
+    ];
+
+    let activeType = "all";
+    let query = "";
+
+    function fmtSize(b) {
+      if (b < 1024) return b + " B";
+      if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+      return (b / 1048576).toFixed(2) + " MB";
+    }
+
+    function render() {
+      const filtered = items.filter((it) => {
+        const okType = activeType === "all" || it.type === activeType;
+        const okQ = !query || it.title.toLowerCase().includes(query) || it.desc.toLowerCase().includes(query);
+        return okType && okQ;
+      });
+
+      document.getElementById("statCount").textContent = items.length;
+      document.getElementById("statSize").textContent = fmtSize(items.reduce((a, b) => a + b.size, 0));
+
+      const grid = document.getElementById("mediaGrid");
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--ocean-muted);">Tidak ada aset media yang sesuai.</div>`;
+        return;
+      }
+
+      filtered.forEach((it) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        let mediaHtml = "";
+        if (it.type === "gambar") {
+          mediaHtml = `<img src="${it.url}" alt="${it.title}" />`;
+        } else if (it.type === "video") {
+          mediaHtml = `<video src="${it.url}" muted playsinline preload="metadata"></video>`;
+        } else {
+          mediaHtml = `<div style="padding:18px;width:100%;text-align:center;"><div style="font-size:2rem;margin-bottom:8px;">🎵</div><audio controls src="${it.url}" style="width:100%;"></audio></div>`;
+        }
+        card.innerHTML = `
+          <div class="thumb">${mediaHtml}<span class="badge">${it.type}</span></div>
+          <div class="body">
+            <h3 class="title">${it.title}</h3>
+            <div class="meta">${fmtSize(it.size)} · ${it.desc}</div>
+            <div class="actions">
+              <button type="button" class="btn-sm" data-view="${it.id}">👁️ Pratinjau</button>
+              <button type="button" class="btn-sm btn-del" data-del="${it.id}">Hapus</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = items.find((i) => i.id === Number(btn.dataset.view));
+          if (!item) return;
+          document.getElementById("previewTitle").textContent = item.title;
+          const stage = document.getElementById("previewStage");
+          if (item.type === "gambar") {
+            stage.innerHTML = `<img src="${item.url}" style="max-width:100%;max-height:65vh;border-radius:12px;" />`;
+          } else if (item.type === "video") {
+            stage.innerHTML = `<video src="${item.url}" controls autoplay style="max-width:100%;max-height:65vh;border-radius:12px;"></video>`;
+          } else {
+            stage.innerHTML = `<audio src="${item.url}" controls autoplay style="width:100%;"></audio>`;
+          }
+          document.getElementById("previewModal").style.display = "flex";
+        });
+      });
+
+      grid.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          items = items.filter((i) => i.id !== Number(btn.dataset.del));
+          render();
+        });
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      query = e.target.value.trim().toLowerCase();
+      render();
+    });
+
+    document.querySelectorAll("#filterChips .chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        document.querySelectorAll("#filterChips .chip").forEach((x) => x.classList.remove("active"));
+        c.classList.add("active");
+        activeType = c.dataset.type;
+        render();
+      });
+    });
+
+    const uploadModal = document.getElementById("uploadModal");
+    document.getElementById("openUploadBtn").addEventListener("click", () => uploadModal.style.display = "flex");
+    document.getElementById("closeUploadBtn").addEventListener("click", () => uploadModal.style.display = "none");
+    document.getElementById("closePreviewBtn").addEventListener("click", () => {
+      document.getElementById("previewStage").innerHTML = "";
+      document.getElementById("previewModal").style.display = "none";
+    });
+
+    document.getElementById("uploadForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const file = document.getElementById("newFile").files[0];
+      if (!file) return;
+      const type = file.type.startsWith("video/") ? "video" : file.type.startsWith("audio/") ? "audio" : "gambar";
+      items.unshift({
+        id: Date.now(),
+        title: document.getElementById("newTitle").value.trim(),
+        desc: document.getElementById("newDesc").value.trim() || file.name,
+        type,
+        size: file.size,
+        url: URL.createObjectURL(file)
+      });
+      e.target.reset();
+      uploadModal.style.display = "none";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

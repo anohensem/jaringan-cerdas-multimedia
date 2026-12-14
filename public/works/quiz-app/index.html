@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Pengetahuan Indonesia — Ocean Edition</title>
+  <link rel="stylesheet" href="/works/_ocean-theme.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: "Manrope", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ocean-ink);
+    }
+    .shell {
+      width: 100%;
+      max-width: 650px;
+      background: var(--ocean-panel);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--ocean-border-strong);
+      border-radius: 26px;
+      padding: 26px;
+      box-shadow: 0 26px 70px -16px rgba(2, 12, 22, 0.72);
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--ocean-border);
+    }
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ocean-accent);
+      margin-bottom: 4px;
+    }
+    h1 { margin: 0; font-size: 1.48rem; color: var(--ocean-ink); }
+    .score-pill {
+      background: var(--ocean-input);
+      border: 1px solid var(--ocean-border-strong);
+      color: var(--ocean-accent);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .topic-chip {
+      border: 1px solid var(--ocean-border);
+      background: var(--ocean-input);
+      color: var(--ocean-muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .topic-chip:hover { border-color: var(--ocean-accent); color: var(--ocean-ink); }
+    .topic-chip.active {
+      background: var(--ocean-accent);
+      color: var(--ocean-btn-ink);
+      border-color: var(--ocean-accent);
+    }
+    .hidden { display: none !important; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ocean-accent);
+      margin-bottom: 10px;
+    }
+    .progress-bar {
+      height: 6px;
+      background: var(--ocean-input);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--ocean-btn-grad);
+      transition: width 0.3s ease;
+    }
+    #question-text {
+      margin: 0 0 18px;
+      font-size: 1.16rem;
+      line-height: 1.52;
+      color: var(--ocean-ink);
+      min-height: 54px;
+    }
+    .answers { display: grid; gap: 10px; }
+    .ans-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--ocean-border);
+      background: var(--ocean-input);
+      color: var(--ocean-ink);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .ans-btn:hover:not(:disabled) {
+      border-color: var(--ocean-accent);
+      background: rgba(76, 230, 224, 0.14);
+      transform: translateX(3px);
+    }
+    .ans-btn.correct {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #34d399;
+      color: #d1fae5;
+    }
+    .ans-btn.wrong {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: var(--ocean-coral);
+      color: #ffe4de;
+    }
+    .fact-box {
+      margin-top: 16px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--ocean-input);
+      border: 1px solid var(--ocean-border-strong);
+      font-size: 0.86rem;
+      line-height: 1.52;
+      color: var(--ocean-ink);
+    }
+    .fact-box strong { color: var(--ocean-accent); }
+    .next-wrap {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .next-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      background: var(--ocean-btn-grad);
+      color: var(--ocean-btn-ink);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -6px var(--ocean-accent-glow);
+    }
+    .next-btn:hover { filter: brightness(1.08); }
+    .result { text-align: center; padding: 18px 6px; }
+    .score-card {
+      background: var(--ocean-input);
+      border: 1px solid var(--ocean-border-strong);
+      border-radius: 18px;
+      padding: 22px;
+      margin: 18px 0 22px;
+    }
+    .final-num {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--ocean-accent);
+      margin-top: 4px;
+    }
+    .rank-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(76, 230, 224, 0.16);
+      border: 1px solid var(--ocean-border-strong);
+      color: var(--ocean-accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 20px;
+      background: var(--ocean-btn-grad);
+      color: var(--ocean-btn-ink);
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 10px 26px -6px var(--ocean-accent-glow);
+    }
+    .primary-btn:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="head">
+      <div>
+        <div class="tag">🇮🇩 Tugas 03 · Kuis Nusantara</div>
+        <h1>Kuis AI Pengetahuan Indonesia</h1>
+      </div>
+      <div id="score-board" class="score-pill">
+        Skor: <span id="score">0</span>
+      </div>
+    </div>
+
+    <div class="topics" id="topicBar">
+      <button type="button" class="topic-chip active" data-topic="Semua">Semua Topik</button>
+      <button type="button" class="topic-chip" data-topic="Geografi">Geografi</button>
+      <button type="button" class="topic-chip" data-topic="Sejarah">Sejarah</button>
+      <button type="button" class="topic-chip" data-topic="Budaya">Budaya</button>
+      <button type="button" class="topic-chip" data-topic="Alam & Bahari">Alam & Bahari</button>
+      <button type="button" class="topic-chip" data-topic="Sains & Tokoh">Sains & Tokoh</button>
+    </div>
+
+    <div id="quiz-screen">
+      <div class="meta">
+        <span id="question-category">Geografi</span>
+        <span>Soal <span id="current-question-num">1</span> dari <span id="total-question-num">10</span></span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill" style="width:10%"></div></div>
+      <h2 id="question-text">Memuat pertanyaan...</h2>
+      <div id="answer-buttons" class="answers"></div>
+
+      <div id="fact-box" class="fact-box hidden"></div>
+      <div id="next-wrap" class="next-wrap hidden">
+        <button type="button" id="next-btn" class="next-btn">Soal Berikutnya →</button>
+      </div>
+    </div>
+
+    <div id="result-screen" class="result hidden">
+      <h2 style="margin:0 0 6px;font-size:1.8rem;">Kuis Selesai! 🌊</h2>
+      <p id="result-subtitle" style="margin:0;color:var(--ocean-muted);">Terima kasih sudah menguji wawasan Nusantara Anda.</p>
+      <div class="score-card">
+        <div style="font-size:0.78rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ocean-muted);">Skor Akhir Anda</div>
+        <div id="final-score" class="final-num">0 / 100</div>
+        <div id="rank-badge" class="rank-badge">Penjelajah Nusantara</div>
+      </div>
+      <button type="button" id="replay-btn" class="primary-btn">🔄 Acak Soal Baru & Main Lagi</button>
+    </div>
+  </div>
+
+  <script src="/works/_ocean-theme.js"></script>
+  <script>
+    const BANK_SOAL = [
+      // === GEOGRAFI ===
+      {
+        category: "Geografi",
+        question: "Selat yang memisahkan Pulau Jawa dan Pulau Sumatera adalah...",
+        correct: "Selat Sunda",
+        wrong: ["Selat Bali", "Selat Malaka", "Selat Makassar"],
+        fact: "Selat Sunda menghubungkan Laut Jawa dengan Samudra Hindia dan di tengahnya terdapat Gunung Anak Krakatau."
+      },
+      {
+        category: "Geografi",
+        question: "Danau vulkanik terbesar di Indonesia dan Asia Tenggara yang terletak di Sumatera Utara adalah...",
+        correct: "Danau Toba",
+        wrong: ["Danau Singkarak", "Danau Poso", "Danau Sentani"],
+        fact: "Danau Toba terbentuk dari letusan supervulkan sekitar 74.000 tahun lalu dengan Pulau Samosir di tengahnya."
+      },
+      {
+        category: "Geografi",
+        question: "Sungai terpanjang di Indonesia yang melintasi Provinsi Kalimantan Barat adalah...",
+        correct: "Sungai Kapuas",
+        wrong: ["Sungai Mahakam", "Sungai Musi", "Sungai Bengawan Solo"],
+        fact: "Sungai Kapuas memiliki panjang sekitar 1.143 kilometer dan menjadi jalur transportasi penting di Kalimantan Barat."
+      },
+      {
+        category: "Geografi",
+        question: "Puncak tertinggi di Indonesia yang berada di Pegunungan Sudirman, Papua adalah...",
+        correct: "Puncak Jaya (Carstensz Pyramid)",
+        wrong: ["Gunung Kerinci", "Gunung Rinjani", "Gunung Semeru"],
+        fact: "Puncak Jaya memiliki ketinggian 4.884 meter di atas permukaan laut dan merupakan salah satu Seven Summits dunia."
+      },
+      {
+        category: "Geografi",
+        question: "Kota di Indonesia yang dilalui tepat oleh Garis Khatulistiwa dan memiliki Tugu Khatulistiwa adalah...",
+        correct: "Pontianak",
+        wrong: ["Banjarmasin", "Balikpapan", "Palangkaraya"],
+        fact: "Di Tugu Khatulistiwa Pontianak terjadi fenomena titik kulminasi matahari tanpa bayangan dua kali setiap tahun."
+      },
+      {
+        category: "Geografi",
+        question: "Indonesia terbagi menjadi tiga zona waktu. Wilayah Pulau Bali dan Sulawesi termasuk dalam zona waktu...",
+        correct: "WITA (Waktu Indonesia Tengah)",
+        wrong: ["WIB (Waktu Indonesia Barat)", "WIT (Waktu Indonesia Timur)", "UTC+6"],
+        fact: "WITA berada di UTC+8, mencakup Bali, NTB, NTT, sebagian Kalimantan, dan seluruh Pulau Sulawesi."
+      },
+      {
+        category: "Geografi",
+        question: "Titik paling barat wilayah Negara Kesatuan Republik Indonesia berada di...",
+        correct: "Pulau Weh, Sabang (Aceh)",
+        wrong: ["Pulau Nias", "Pulau Natuna", "Pulau Enggano"],
+        fact: "Tugu Kilometer Nol Indonesia berdiri di ujung barat Pulau Weh, Kota Sabang, Provinsi Aceh."
+      },
+      {
+        category: "Geografi",
+        question: "Pulau terbesar yang seluruh wilayahnya berada di dalam Indonesia adalah...",
+        correct: "Pulau Sumatera",
+        wrong: ["Pulau Jawa", "Pulau Sulawesi", "Pulau Halmahera"],
+        fact: "Meski Kalimantan dan Papua lebih luas secara geografis, keduanya berbagi wilayah dengan negara tetangga, sedangkan Sumatera 100% bagian dari Indonesia."
+      },
+
+      // === SEJARAH ===
+      {
+        category: "Sejarah",
+        question: "Sumpah Pemuda yang mempersatukan bahasa dan bangsa Indonesia diikrarkan pada tanggal...",
+        correct: "28 Oktober 1928",
+        wrong: ["17 Agustus 1945", "20 Mei 1908", "10 November 1945"],
+        fact: "Kongres Pemuda II di Batavia melahirkan ikrar Satu Tanah Air, Satu Bangsa, dan Satu Bahasa: Indonesia."
+      },
+      {
+        category: "Sejarah",
+        question: "Kerajaan maritim besar di Sumatera yang menjadi pusat perdagangan dan pembelajaran Buddha di Asia Tenggara pada abad ke-7 adalah...",
+        correct: "Kerajaan Sriwijaya",
+        wrong: ["Kerajaan Tarumanegara", "Kerajaan Mataram Kuno", "Kerajaan Singasari"],
+        fact: "Sriwijaya menguasai jalur pelayaran strategis Selat Malaka dan Selat Sunda hingga disegani dunia maritim."
+      },
+      {
+        category: "Sejarah",
+        question: "Mahapatih Kerajaan Majapahit yang terkenal dengan Sumpah Palapa untuk menyatukan Nusantara adalah...",
+        correct: "Gajah Mada",
+        wrong: ["Hayam Wuruk", "Raden Wijaya", "Ken Arok"],
+        fact: "Sumpah Palapa diucapkan Gajah Mada pada tahun 1336 M saat diangkat menjadi Mahapatih Amangkubhumi Majapahit."
+      },
+      {
+        category: "Sejarah",
+        question: "Naskah Proklamasi Kemerdekaan Indonesia diketik oleh...",
+        correct: "Sayuti Melik",
+        wrong: ["Ahmad Soebardjo", "Sukarni", "Latief Hendraningrat"],
+        fact: "Sayuti Melik mengetik naskah proklamasi menggunakan mesin tik pinjaman di rumah Laksamana Tadashi Maeda."
+      },
+      {
+        category: "Sejarah",
+        question: "Konferensi Asia-Afrika (KAA) pertama pada tahun 1955 yang melahirkan Dasasila diselenggarakan di kota...",
+        correct: "Bandung",
+        wrong: ["Jakarta", "Yogyakarta", "Surabaya"],
+        fact: "Gedung Merdeka di Bandung menjadi saksi solidaritas 29 negara Asia dan Afrika menentang kolonialisme."
+      },
+      {
+        category: "Sejarah",
+        question: "Hari Pahlawan yang diperingati setiap 10 November mengenang pertempuran heroik di kota...",
+        correct: "Surabaya",
+        wrong: ["Semarang", "Medan", "Makassar"],
+        fact: "Pertempuran Surabaya 1945 dipimpin antara lain oleh Bung Tomo yang membakar semangat arek-arek Suroboyo lewat siaran radio."
+      },
+      {
+        category: "Sejarah",
+        question: "Organisasi pergerakan nasional modern pertama di Indonesia yang berdiri pada 20 Mei 1908 adalah...",
+        correct: "Budi Utomo",
+        wrong: ["Sarekat Islam", "Indische Partij", "Perhimpunan Indonesia"],
+        fact: "Tanggal berdirinya Budi Utomo diperingati setiap tahun sebagai Hari Kebangkitan Nasional."
+      },
+      {
+        category: "Sejarah",
+        question: "Pahlawan wanita asal Aceh yang gigih memimpin perang gerilya melawan penjajah Belanda adalah...",
+        correct: "Cut Nyak Dien",
+        wrong: ["Martha Christina Tiahahu", "Dewi Sartika", "Nyi Ageng Serang"],
+        fact: "Cut Nyak Dien terus memimpin perlawanan di pedalaman Aceh bersama pasukannya hingga usia senja."
+      },
+
+      // === BUDAYA ===
+      {
+        category: "Budaya",
+        question: "Alat musik tradisional berdawai asal Pulau Rote, Nusa Tenggara Timur yang terbuat dari daun lontar adalah...",
+        correct: "Sasando",
+        wrong: ["Kolintang", "Tifa", "Angklung"],
+        fact: "Sasando menghasilkan suara merdu mirip harpa dan telah tampil di berbagai panggung musik internasional."
+      },
+      {
+        category: "Budaya",
+        question: "Tari Saman yang dikenal dengan kekompakan gerakan tepukan tangan berirama cepat berasal dari provinsi...",
+        correct: "Aceh",
+        wrong: ["Sumatera Barat", "Riau", "Bengkulu"],
+        fact: "Tari Saman dari suku Gayo di Aceh telah diakui UNESCO sebagai Warisan Budaya Takbenda Dunia sejak 2011."
+      },
+      {
+        category: "Budaya",
+        question: "Rumah adat khas masyarakat Minangkabau dengan atap melengkung runcing menyerupai tanduk kerbau disebut...",
+        correct: "Rumah Gadang",
+        wrong: ["Rumah Joglo", "Rumah Tongkonan", "Rumah Honai"],
+        fact: "Atap Rumah Gadang disebut gonjong dan bangunannya dirancang tahan gempa tanpa paku besi."
+      },
+      {
+        category: "Budaya",
+        question: "Candi Buddha terbesar di dunia yang terletak di Kabupaten Magelang, Jawa Tengah adalah...",
+        correct: "Candi Borobudur",
+        wrong: ["Candi Prambanan", "Candi Mendut", "Candi Muaro Jambi"],
+        fact: "Candi Borobudur dibangun pada masa Dinasti Syailendra abad ke-8 hingga ke-9 dengan lebih dari 2.600 panel relief."
+      },
+      {
+        category: "Budaya",
+        question: "Kapal layar tradisional khas suku Bugis-Makassar dari Sulawesi Selatan yang diakui UNESCO sebagai warisan budaya adalah...",
+        correct: "Pinisi",
+        wrong: ["Jukung", "Kora-kora", "Lancang Kuning"],
+        fact: "Seni pembuatan perahu Pinisi di Bulukumba telah mengarungi samudra Nusantara hingga ke Madagaskar sejak ratusan tahun lalu."
+      },
+      {
+        category: "Budaya",
+        question: "Hari Batik Nasional diperingati di Indonesia setiap tanggal...",
+        correct: "2 Oktober",
+        wrong: ["17 Agustus", "21 April", "1 Juni"],
+        fact: "Pada 2 Oktober 2009, UNESCO resmi menetapkan Batik Indonesia sebagai Warisan Kemanusiaan untuk Budaya Lisan dan Nonbendawi."
+      },
+      {
+        category: "Budaya",
+        question: "Tari Kecak yang dipentaskan secara massal dengan seruan 'cak-cak-cak' berasal dari...",
+        correct: "Bali",
+        wrong: ["Lombok", "Jawa Timur", "Sulawesi Utara"],
+        fact: "Tari Kecak mengangkat kisah epos Ramayana dan sering dipentaskan saat matahari terbenam di Pura Uluwatu, Bali."
+      },
+      {
+        category: "Budaya",
+        question: "Kuliner khas Sumatera Barat berbahan daging sapi dan santan berbumbu rempah yang mendunia adalah...",
+        correct: "Rendang",
+        wrong: ["Gudeg", "Papeda", "Coto Makassar"],
+        fact: "Rendang dimasak perlahan hingga kering sehingga tahan lama dan kerap dinobatkan sebagai salah satu makanan terlezat di dunia."
+      },
+
+      // === ALAM & BAHARI ===
+      {
+        category: "Alam & Bahari",
+        question: "Kepulauan di Papua Barat Daya yang terkenal sebagai pusat keanekaragaman terumbu karang terkaya di dunia adalah...",
+        correct: "Raja Ampat",
+        wrong: ["Kepulauan Seribu", "Kepulauan Karimunjawa", "Kepulauan Anambas"],
+        fact: "Raja Ampat berada di jantung Segitiga Terumbu Karang Dunia dan menyimpan lebih dari 75% spesies karang dunia."
+      },
+      {
+        category: "Alam & Bahari",
+        question: "Kadal purba raksasa endemik Indonesia yang hidup di Nusa Tenggara Timur adalah...",
+        correct: "Komodo",
+        wrong: ["Biawak Air", "Anoa", "Maleo"],
+        fact: "Taman Nasional Komodo merupakan Situs Warisan Dunia UNESCO yang melindungi habitat asli Varanus komodoensis."
+      },
+      {
+        category: "Alam & Bahari",
+        question: "Taman Nasional laut terkenal di Sulawesi Utara yang memiliki dinding terumbu karang bawah laut spektakuler adalah...",
+        correct: "Taman Nasional Bunaken",
+        wrong: ["Taman Nasional Bromo", "Taman Nasional Way Kambas", "Taman Nasional Kerinci Seblat"],
+        fact: "Bunaken memiliki lebih dari 390 spesies terumbu karang serta ratusan jenis ikan tropis dan penyu laut."
+      },
+      {
+        category: "Alam & Bahari",
+        question: "Garis khayal biogeografi yang memisahkan persebaran fauna Indonesia bagian barat (Asiatis) dan tengah (Peralihan) disebut...",
+        correct: "Garis Wallace",
+        wrong: ["Garis Khatulistiwa", "Garis Bujur Timur", "Garis Lintang Selatan"],
+        fact: "Garis Wallace melintasi Selat Makassar dan Selat Lombok, ditemukan oleh naturalis Alfred Russel Wallace."
+      },
+      {
+        category: "Alam & Bahari",
+        question: "Bunga raksasa endemik hutan Sumatera yang dikenal sebagai Puspa Langka Indonesia adalah...",
+        correct: "Rafflesia arnoldii",
+        wrong: ["Melati Putih", "Anggrek Bulan", "Edelweis Jawa"],
+        fact: "Rafflesia arnoldii dapat mekar hingga diameter lebih dari 1 meter dan banyak ditemukan di Bengkulu."
+      },
+      {
+        category: "Alam & Bahari",
+        question: "Burung endemik Papua yang dijuluki 'Burung Surga' karena keindahan bulunya adalah...",
+        correct: "Cenderawasih",
+        wrong: ["Jalak Bali", "Elang Jawa", "Kasuari"],
+        fact: "Terdapat puluhan spesies Cenderawasih di hutan tropis Papua yang menjadi simbol keindahan fauna Indonesia Timur."
+      },
+      {
+        category: "Alam & Bahari",
+        question: "Pantai berpasir merah muda (Pink Beach) yang ikonik di Indonesia dapat ditemui di kawasan...",
+        correct: "Pulau Komodo & Lombok",
+        wrong: ["Pantai Parangtritis", "Pantai Anyer", "Pantai Losari"],
+        fact: "Warna merah muda pasir berasal dari campuran pasir putih dengan serpihan cangkang organisme laut mikroskopis Foraminifera."
+      },
+
+      // === SAINS & TOKOH ===
+      {
+        category: "Sains & Tokoh",
+        question: "Presiden ke-3 RI sekaligus ilmuwan dirgantara Indonesia yang merancang pesawat N-250 Gatotkaca adalah...",
+        correct: "B.J. Habibie",
+        wrong: ["Soekarno", "Mohammad Hatta", "Abdurrahman Wahid"],
+        fact: "B.J. Habibie juga dikenal di dunia penerbangan internasional melalui teori keretakan struktur pesawat (Crack Propagation Theory)."
+      },
+      {
+        category: "Sains & Tokoh",
+        question: "Nama satelit komunikasi pertama milik Indonesia yang diluncurkan pada tahun 1976 untuk menyatukan jaringan Nusantara adalah...",
+        correct: "Satelit Palapa A1",
+        wrong: ["Satelit Garuda 1", "Satelit Nusantara 3", "Satelit Telkom 4"],
+        fact: "Peluncuran Palapa A1 menjadikan Indonesia negara berkembang pertama di dunia yang mengoperasikan sistem satelit komunikasi domestik."
+      },
+      {
+        category: "Sains & Tokoh",
+        question: "Tokoh pendidikan Indonesia yang mencetuskan semboyan 'Ing Ngarsa Sung Tulada, Ing Madya Mangun Karsa, Tut Wuri Handayani' adalah...",
+        correct: "Ki Hajar Dewantara",
+        wrong: ["R.A. Kartini", "K.H. Ahmad Dahlan", "Dr. Sutomo"],
+        fact: "Tanggal lahir Ki Hajar Dewantara, 2 Mei, diperingati di Indonesia sebagai Hari Pendidikan Nasional."
+      },
+      {
+        category: "Sains & Tokoh",
+        question: "Ilmuwan Indonesia penemu teknologi telekomunikasi 4G berbasis Orthogonal Frequency Division Multiplexing (OFDM) adalah...",
+        correct: "Prof. Khoirul Anwar",
+        wrong: ["Prof. Yohanes Surya", "Dr. Warsito Taruno", "Prof. Taruna Ikrar"],
+        fact: "Konsep dua FFT yang dipatenkan Prof. Khoirul Anwar menjadi salah satu fondasi standar telekomunikasi 4G LTE modern."
+      },
+      {
+        category: "Sains & Tokoh",
+        question: "Observatorium astronomi tertua di Indonesia yang berdiri sejak 1923 di Lembang, Jawa Barat adalah...",
+        correct: "Observatorium Bosscha",
+        wrong: ["Planetarium Jakarta", "Observatorium Timau", "Stasiun Biak"],
+        fact: "Observatorium Bosscha dikelola oleh Institut Teknologi Bandung (ITB) dan menjadi ikon penelitian astronomi belahan bumi selatan."
+      }
+    ];
+
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const questionText = document.getElementById("question-text");
+    const answerButtons = document.getElementById("answer-buttons");
+    const currentQuestionNum = document.getElementById("current-question-num");
+    const totalQuestionNum = document.getElementById("total-question-num");
+    const progressFill = document.getElementById("progress-fill");
+    const scoreDisplay = document.getElementById("score");
+    const finalScore = document.getElementById("final-score");
+    const rankBadge = document.getElementById("rank-badge");
+    const resultSubtitle = document.getElementById("result-subtitle");
+    const questionCategory = document.getElementById("question-category");
+    const factBox = document.getElementById("fact-box");
+    const nextWrap = document.getElementById("next-wrap");
+    const nextBtn = document.getElementById("next-btn");
+
+    let activeTopic = "Semua";
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz() {
+      const pool =
+        activeTopic === "Semua"
+          ? BANK_SOAL
+          : BANK_SOAL.filter((q) => q.category === activeTopic);
+
+      questions = shuffle(pool).slice(0, Math.min(10, pool.length));
+      currentIndex = 0;
+      score = 0;
+      scoreDisplay.textContent = "0";
+      totalQuestionNum.textContent = String(questions.length);
+
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      isAnswered = false;
+      answerButtons.innerHTML = "";
+      factBox.classList.add("hidden");
+      nextWrap.classList.add("hidden");
+
+      const q = questions[currentIndex];
+      currentQuestionNum.textContent = String(currentIndex + 1);
+      progressFill.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+      questionCategory.textContent = q.category;
+      questionText.textContent = q.question;
+
+      const options = shuffle([q.correct, ...q.wrong]);
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ans-btn";
+        btn.textContent = opt;
+        if (opt === q.correct) btn.dataset.correct = "true";
+        btn.addEventListener("click", () => selectAnswer(btn, q));
+        answerButtons.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedBtn, q) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const isCorrect = selectedBtn.dataset.correct === "true";
+      if (isCorrect) {
+        score += 10;
+        scoreDisplay.textContent = String(score);
+        selectedBtn.classList.add("correct");
+      } else {
+        selectedBtn.classList.add("wrong");
+      }
+
+      Array.from(answerButtons.children).forEach((btn) => {
+        if (btn.dataset.correct === "true") btn.classList.add("correct");
+        btn.disabled = true;
+      });
+
+      factBox.innerHTML = `<strong>${isCorrect ? "✅ Tepat Sekali!" : "💡 Tahukah Kamu?"}</strong> ${q.fact}`;
+      factBox.classList.remove("hidden");
+      nextBtn.textContent =
+        currentIndex + 1 < questions.length
+          ? "Soal Berikutnya →"
+          : "Lihat Hasil Akhir →";
+      nextWrap.classList.remove("hidden");
+    }
+
+    function goNext() {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        showQuestion();
+      } else {
+        const maxScore = questions.length * 10;
+        const pct = Math.round((score / maxScore) * 100);
+        quizScreen.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+        finalScore.textContent = `${score} / ${maxScore}`;
+
+        if (pct >= 90) {
+          rankBadge.textContent = "🏆 Nakhoda Ahli Nusantara";
+          resultSubtitle.textContent = "Luar biasa! Pengetahuan Indonesia Anda sangat mendalam.";
+        } else if (pct >= 70) {
+          rankBadge.textContent = "🧭 Penjelajah Samudra Nusantara";
+          resultSubtitle.textContent = "Hebat! Wawasan Anda tentang Indonesia sudah sangat baik.";
+        } else if (pct >= 50) {
+          rankBadge.textContent = "🐠 Pelaut Muda Indonesia";
+          resultSubtitle.textContent = "Bagus! Coba putaran lain untuk menjelajahi fakta Nusantara lainnya.";
+        } else {
+          rankBadge.textContent = "🌊 Pemula Ekspedisi Nusantara";
+          resultSubtitle.textContent = "Ayo coba lagi dan kumpulkan lebih banyak wawasan Indonesia!";
+        }
+      }
+    }
+
+    nextBtn.addEventListener("click", goNext);
+    document.getElementById("replay-btn").addEventListener("click", startQuiz);
+
+    document.querySelectorAll("#topicBar .topic-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#topicBar .topic-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeTopic = chip.dataset.topic;
+        startQuiz();
+      });
+    });
+
+    startQuiz();
+  </script>
+</body>
+</html>

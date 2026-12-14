@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Platform Jaringan Cerdas Multimedia — Shared Living Ocean Theme
+   Supports 3 synced themes: coral (Terumbu Karang), abyss (Laut Dalam), twilight (Senja Samudra)
+   ========================================================================== */
+
+:root,
+:root[data-ocean-theme="coral"] {
+  --ocean-bg-top: #0b6e8c;
+  --ocean-bg-mid: #063c59;
+  --ocean-bg-bottom: #031a2d;
+  --ocean-panel: rgba(5, 34, 54, 0.78);
+  --ocean-panel-strong: rgba(4, 26, 43, 0.9);
+  --ocean-input: rgba(3, 18, 31, 0.88);
+  --ocean-border: rgba(114, 236, 240, 0.28);
+  --ocean-border-strong: rgba(114, 236, 240, 0.56);
+  --ocean-accent: #4ce6e0;
+  --ocean-accent-2: #38bdf8;
+  --ocean-accent-glow: rgba(76, 230, 224, 0.42);
+  --ocean-coral: #ff9a5c;
+  --ocean-coral-glow: rgba(255, 154, 92, 0.42);
+  --ocean-ink: #eefbfd;
+  --ocean-muted: #9fd8e3;
+  --ocean-btn-grad: linear-gradient(135deg, #22d3ee, #0284c7);
+  --ocean-btn-ink: #031929;
+}
+
+:root[data-ocean-theme="abyss"] {
+  --ocean-bg-top: #083354;
+  --ocean-bg-mid: #041c32;
+  --ocean-bg-bottom: #020b16;
+  --ocean-panel: rgba(4, 24, 42, 0.82);
+  --ocean-panel-strong: rgba(3, 17, 30, 0.92);
+  --ocean-input: rgba(2, 12, 22, 0.9);
+  --ocean-border: rgba(105, 228, 226, 0.25);
+  --ocean-border-strong: rgba(105, 228, 226, 0.54);
+  --ocean-accent: #69e4e2;
+  --ocean-accent-2: #48b2e8;
+  --ocean-accent-glow: rgba(105, 228, 226, 0.45);
+  --ocean-coral: #7cf0c5;
+  --ocean-coral-glow: rgba(124, 240, 197, 0.38);
+  --ocean-ink: #e8f7f7;
+  --ocean-muted: #8ec5d6;
+  --ocean-btn-grad: linear-gradient(135deg, #69e4e2, #0ea5e9);
+  --ocean-btn-ink: #021320;
+}
+
+:root[data-ocean-theme="twilight"] {
+  --ocean-bg-top: #1d4a6e;
+  --ocean-bg-mid: #0e2d4c;
+  --ocean-bg-bottom: #041326;
+  --ocean-panel: rgba(12, 36, 61, 0.8);
+  --ocean-panel-strong: rgba(8, 26, 46, 0.92);
+  --ocean-input: rgba(5, 17, 33, 0.88);
+  --ocean-border: rgba(255, 180, 146, 0.26);
+  --ocean-border-strong: rgba(105, 228, 226, 0.52);
+  --ocean-accent: #69e4e2;
+  --ocean-accent-2: #f7b267;
+  --ocean-accent-glow: rgba(105, 228, 226, 0.4);
+  --ocean-coral: #ff8e72;
+  --ocean-coral-glow: rgba(255, 142, 114, 0.44);
+  --ocean-ink: #f5f9fc;
+  --ocean-muted: #b7d2e4;
+  --ocean-btn-grad: linear-gradient(135deg, #69e4e2, #f7b267);
+  --ocean-btn-ink: #06182c;
+}
+
+html,
+body {
+  background: linear-gradient(
+    165deg,
+    var(--ocean-bg-top) 0%,
+    var(--ocean-bg-mid) 52%,
+    var(--ocean-bg-bottom) 100%
+  ) !important;
+  background-attachment: fixed !important;
+  color: var(--ocean-ink);
+}
+
+/* Ensure app content sits above ambient underwater canvas */
+body > *:not(#ocean-ambient-canvas) {
+  position: relative;
+  z-index: 1;
+}
+
+#ocean-ambient-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Unified Ocean Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(2, 15, 27, 0.65);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ocean-border-strong);
+  border-radius: 999px;
+}
