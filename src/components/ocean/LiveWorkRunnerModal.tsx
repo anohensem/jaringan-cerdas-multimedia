@@ -90,7 +90,7 @@ export function LiveWorkRunnerModal({
                 <div className="min-w-0">
                   <h2
                     id="runner-modal-title"
-                    className="truncate font-serif text-xl font-bold text-white sm:text-2xl"
+                    className="font-display truncate text-xl font-bold text-white sm:text-2xl"
                   >
                     {work.title}
                   </h2>

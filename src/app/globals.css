@@ -16,34 +16,29 @@
   }
 }
 
-@keyframes marqueeScroll {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
+.font-display {
+  font-family: var(--font-display), "Fredoka", system-ui, sans-serif;
 }
 
-.animate-marquee {
-  animation: marqueeScroll 32s linear infinite;
+/* Bold playful sticker lettering inspired by Image 2, adapted for Ocean theme */
+.ocean-sticker-title {
+  color: #f4feff;
+  -webkit-text-stroke: 3px #07324b;
+  paint-order: stroke fill;
+  text-shadow:
+    0 4px 0 #062b42,
+    0 9px 0 rgba(3, 21, 36, 0.72),
+    0 18px 42px rgba(0, 180, 216, 0.35);
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-@keyframes spinSlow {
-  from {
-    transform: rotate(0deg);
+@media (min-width: 640px) {
+  .ocean-sticker-title {
+    -webkit-text-stroke: 5px #07324b;
+    text-shadow:
+      0 6px 0 #062b42,
+      0 12px 0 rgba(3, 21, 36, 0.72),
+      0 24px 55px rgba(56, 189, 248, 0.38);
   }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin-slow {
-  animation: spinSlow 24s linear infinite;
 }
 
 ::-webkit-scrollbar {

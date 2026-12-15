@@ -1,15 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Cormorant_Garamond,
-  JetBrains_Mono,
-  Manrope,
-} from "next/font/google";
+import { Fredoka, JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
+const fredoka = Fredoka({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
-  variable: "--font-cormorant",
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -28,9 +24,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Platform Jaringan Cerdas Multimedia — 11 Karya Interaktif",
+  title: "Platform Jaringan Cerdas Multimedia — M. Handriano Marceleno",
   description:
-    "Platform web interaktif bertema keindahan laut berisi 11 karya permainan, AI, audio, dan multimedia Jaringan Cerdas yang dapat langsung dijalankan di browser.",
+    "Platform interaktif bertema keindahan bawah laut berisi 11 karya permainan, AI, audio, dan multimedia Jaringan Cerdas.",
 };
 
 export const viewport: Viewport = {
@@ -47,7 +43,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${cormorant.variable} ${manrope.variable} ${jetbrains.variable}`}
+      className={`${fredoka.variable} ${manrope.variable} ${jetbrains.variable}`}
     >
       <body className="font-sans text-white antialiased">{children}</body>
     </html>
